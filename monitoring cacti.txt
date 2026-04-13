@@ -1,0 +1,167 @@
+1.apt install cacti -y
+
+cek systemctl status mariadb
+kalau belum ke install maka perlu command
+
+apt install mariadb-server -y
+
+lalu systemctl status mariadb
+
+kalau sudah terinstall tapi belum running maka kamu harus 
+systemctl enable mariadb
+systemctl start mariadb
+
+jika sudah on maka lanjut step berikutnya
+
+2.apt install snmp snmpd
+
+
+3.cp 000-default.conf monitor.conf
+
+
+4.nano monitor.conf
+
+tambahkan ServerName monitor.lab-smk.xyz 
+
+
+untuk bagian DocumentRoot /usr/share/cacti/site
+
+
+
+5./usr/sbin/a2ensite monitor.conf
+
+
+6. systemctl reload atau restart apache2
+
+
+
+7. pada client buka di browser yaitu monitor.lab-smk.xyz
+
+lalu kita membuat access halaman login cacti yang berada pada browser
+
+
+8.mysql -u root -p
+password> 1234
+
+
+mariadb> showdatabases;
+mariadb> use cacti;
+
+mariadb> UPDATE user_auth SET password=md5('admin') WHERE username='admin';
+
+mariadb> exit
+
+
+lalu monitoring server pada client (windows)
+
+di winbox ada SNMP di ceklis(enabled)
+
+
+
+lalu di cacti createdevices for network
+
+lalu add "+" di pojok kanan atas
+
+
+description = ROUTER
+hostname = 192.168.30.1
+location = none
+poller association = main poller
+device site association = edge
+device template = mikrotik device
+number of collection threads = 1 thread
+disable device = disable
+
+##snmp options
+SNMP Version = version 2
+SNMP Community String = public
+SNMP Port = 161
+SNMP Timeout = 500
+Maximum OIDs Per Get Request = 10 OID's
+Bulk walk maximum repetitions = auto detect re index
+
+##Avaibility/Reachability Options
+Downed Device Detection = SNMP Uptime
+ping timeout value = 400
+ping retry count = 1
+
+lalu create
+
+lalu createGraphs for this device (ada di pojok kanan atas)
+
+di server ketik
+apt install php-xml
+apt install php-snmp
+
+
+lalu di monitoring windows/client
+
+new graph template
+Net-SNMP - Cpu utilization 
+
+lalu create
+
+
+lalu tambahkan lagi seperti hal yang sama 
+pilih yang "Linux - Memory usage" lalu create
+
+
+jika sudah create yang paling bawah untuk menyelesaikan semuanya
+
+
+lalu liat pada menu graphs yang tersedia di pojok kiri atas
+device Router
+
+
+
+
+lalu pergi ke server linux, untuk servernya di aktivin dulu
+
+nano /etc/snmp/snmpd.conf
+
+lalu cari agentaddress yang paling bawah
+
+ubah ke "agentaddress 0.0.0.0:161"
+
+lalu /etc/init.d/snmpd restart
+
+
+
+
+jika sudah create devices ulang pada windows cacti
+tekan add "+" pada pojok kanan atas 
+
+description = SERVER
+hostname = 192.168.30.254
+location = none
+poller association = main poller
+device site association = edge
+device template = local Linux Machine
+
+
+number of collection threads = 1 thread
+disable device = disable
+
+##snmp options
+SNMP Version = version 2
+SNMP Community String = public
+SNMP Port = 161
+SNMP Timeout = 500
+Maximum OIDs Per Get Request = 10 OID's
+Bulk walk maximum repetitions = auto detect re index
+
+##Avaibility/Reachability Options
+Downed Device Detection = SNMP Uptime
+ping timeout value = 400
+ping retry count = 1
+
+jika sudah create
+
+lalu Create graphs for this device pada pojok kanan atas
+
+lalu pada graphs template name dan device name tinggal di select all 
+dengan cara klik centang
+
+lalu create
+
+pantau menu Graphs yang ada di pojok kanan atas
